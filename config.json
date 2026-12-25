@@ -1,0 +1,6 @@
+{
+  "productName": "VibeExit Pro",
+  "priceUsd": 19,
+  "checkoutUrl": "https://soldevtools.sell.app",
+  "unlockHint": "Enter your SellApp license key to unlock 1-click Migration Bundle ZIP export (Vercel + Docker + Replit + .env.template + custom cutover checklist)."
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "hostinger-vps",
+    "name": "Hostinger VPS (Self-Hosted Docker)",
+    "bestFor": "Lowest-cost KVM VPS for your generated Dockerfile \u2014 full root control, no vendor lock-in",
+    "url": "https://www.hostinger.com/vps-hosting"
+  },
+  {
+    "id": "vercel",
+    "name": "Vercel",
+    "bestFor": "Next.js, React, Vite frontends & serverless APIs",
+    "url": "https://vercel.com/new"
+  },
+  {
+    "id": "railway",
+    "name": "Railway",
+    "bestFor": "Full-stack Node/Docker apps + managed Postgres",
+    "url": "https://railway.com/"
+  },
+  {
+    "id": "replit",
+    "name": "Replit",
+    "bestFor": "Fast browser IDE & quick re-hosting from ZIP/Git",
+    "url": "https://replit.com/"
+  }
+]

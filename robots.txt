@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tlf2232003-lgtm.github.io/vibe-exit/sitemap.xml

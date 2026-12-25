@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self';" />
+  <title>VibeExit — Offline Rocket.new &amp; Anything (Create.xyz) Export ZIP Migration Auditor</title>
+  <meta name="description" content="Rocket.new shuts down Dec 31, 2026 and Anything (Create.xyz) stops hosting Jan 4, 2027. Inspect your export ZIP 100% offline in-browser to catch broken .created.app URLs, Stripe webhooks, OAuth redirects &amp; placeholder .env vars." />
+  <meta property="og:title" content="VibeExit — Offline Rocket.new &amp; Anything Export ZIP Auditor" />
+  <meta property="og:description" content="Zero-upload browser ZIP inspector for Rocket.new (Dec 31) &amp; Anything/Create.xyz (Jan 4) migrations. Catch broken domains, webhooks, OAuth &amp; missing .env secrets before shutdown." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="./og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="VibeExit — Offline Rocket.new &amp; Anything Migration Auditor" />
+  <meta name="twitter:description" content="Inspect your Rocket.new or Anything export ZIP 100% offline. Generate .env.template, Vercel, Docker &amp; Replit configs + cutover checklist." />
+  <meta name="twitter:image" content="./og-image.png" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "VibeExit",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web (100% Client-Side Offline)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "100% offline browser ZIP auditor for Rocket.new and Anything (Create.xyz) shutdown migrations."
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "When do Rocket.new and Anything (Create.xyz) stop hosting?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Rocket.new (formerly DhiWise) shuts down on December 31, 2026 (including custom domains). Anything (formerly Create.xyz) stops hosting on January 4, 2027, with unexported data scheduled for deletion on March 4, 2027." }
+      },
+      {
+        "@type": "Question",
+        "name": "Does VibeExit upload my source code or .env files?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Never. VibeExit decompresses and scans your ZIP archive 100% locally in your browser with CSP connect-src 'self'. Your source code and secrets never leave your device." }
+      },
+      {
+        "@type": "Question",
+        "name": "Why do Rocket.new exports fail right after re-deploying?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Rocket.new export ZIPs only include environment variable templates without real production values, and hardcoded .created.app / rocket.new URLs, Stripe webhooks, and OAuth callbacks break until re-pointed." }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --border: #283548;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --good: #34d399;
+      --danger: #f87171;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 18px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px;
+      background: linear-gradient(90deg, rgba(248,113,113,0.14), rgba(251,191,36,0.08));
+      margin-bottom: 24px; font-size: 0.9rem;
+    }
+    .cd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; color: var(--warn); }
+    .badge { font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .badge-free { background: rgba(56,189,248,0.15); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+    .badge-pro { background: rgba(52,211,153,0.15); color: var(--good); border: 1px solid rgba(52,211,153,0.4); }
+    .badge-offline { background: rgba(52,211,153,0.12); color: var(--good); border: 1px solid rgba(52,211,153,0.3); }
+    header h1 { font-size: clamp(1.7rem, 3.6vw, 2.45rem); margin: 0 0 10px; letter-spacing: -0.02em; }
+    header p { color: var(--muted); max-width: 800px; margin: 0 0 22px; font-size: 1.02rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 22px; }
+    .card h2 { margin: 0 0 6px; font-size: 1.25rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin: 0 0 16px; }
+    .drop-zone {
+      border: 2px dashed var(--border); border-radius: 12px; padding: 30px 18px; text-align: center;
+      cursor: pointer; background: rgba(15,23,42,0.6); transition: border-color 0.2s, background 0.2s;
+    }
+    .drop-zone.drag-over, .drop-zone:hover { border-color: var(--accent); background: rgba(56,189,248,0.06); }
+    .btn {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 15px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #082f49; border-color: var(--accent); }
+    .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 16px 0; }
+    .metric { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .metric .label { font-size: 0.82rem; color: var(--muted); }
+    .metric .val { font-size: 1.55rem; font-weight: 800; margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .pill-danger { background: rgba(248,113,113,0.18); color: #fca5a5; }
+    .pill-warn { background: rgba(251,191,36,0.18); color: #fde68a; }
+    .pill-good { background: rgba(52,211,153,0.18); color: #6ee7b7; }
+    pre {
+      background: #090e1a; border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+      overflow-x: auto; font-size: 0.82rem; color: #e2e8f0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .host-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .host-card {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+      text-decoration: none; color: var(--text); display: block;
+    }
+    .host-card:hover { border-color: var(--accent); }
+    .host-card strong { display: block; margin-bottom: 4px; color: var(--accent); }
+    .host-card span { font-size: 0.84rem; color: var(--muted); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: rgba(148,163,184,0.14); padding: 2px 5px; border-radius: 5px; }
+    footer { color: var(--muted); font-size: 0.84rem; margin-top: 28px; border-top: 1px solid var(--border); padding-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <strong>Rocket.new Shutdown (Dec 31):</strong> <span id="cdRocket" class="cd">…</span>
+        &nbsp;·&nbsp;
+        <strong>Anything Hosting Stop (Jan 4):</strong> <span id="cdAnything" class="cd">…</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span class="badge badge-offline">100% OFFLINE · ZERO UPLOAD</span>
+        <span id="proStatusBadge" class="badge badge-free">FREE HEALTH REPORT</span>
+      </div>
+    </div>
+
+    <header>
+      <h1>VibeExit: Rocket.new &amp; Anything (Create.xyz) Offline Migration Auditor</h1>
+      <p>
+        Drop your exported <code>.zip</code> directly in your browser. VibeExit scans <strong>100% locally</strong> for hardcoded <code>.created.app</code> / <code>rocket.new</code> URLs, Stripe webhooks, OAuth callbacks, database strings, and placeholder <code>.env</code> variables — then generates your ready-to-deploy <strong>Vercel, Docker &amp; Replit</strong> migration kit.
+      </p>
+    </header>
+
+    <section class="card">
+      <h2>1. Inspect Your Export ZIP (Zero Source Code Uploaded)</h2>
+      <p class="sub">Unzips Stored &amp; Deflate archives locally via Web APIs with strict CSP <code>connect-src 'self'</code>.</p>
+      <div id="dropZone" class="drop-zone">
+        <strong>Drop your Rocket.new or Anything <code>.zip</code> export here</strong>
+        <p style="color:var(--muted); margin:6px 0 14px; font-size:0.88rem;">Never uploads source code, API keys, or <code>.env</code> files to any server.</p>
+        <input id="zipInput" type="file" accept=".zip,.env,.json,.ts,.tsx,.js" style="display:none;" />
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+          <span class="btn">Choose Export ZIP</span>
+          <button id="loadSampleBtn" type="button" class="btn btn-primary">Load Realistic Sample Export</button>
+        </div>
+      </div>
+
+      <div id="auditResults" style="display:none; margin-top:20px;">
+        <p id="auditMeta" style="color:var(--muted); font-size:0.88rem; margin:0;"></p>
+        <div class="results-grid">
+          <div class="metric"><div class="label">Files Scanned</div><div class="val" id="statFiles">0</div></div>
+          <div class="metric"><div class="label">Dying Domain Refs</div><div class="val" id="statDomains" style="color:var(--danger);">0</div></div>
+          <div class="metric"><div class="label">Stripe / OAuth / DB Refs</div><div class="val" id="statIntegrations" style="color:var(--warn);">0</div></div>
+          <div class="metric"><div class="label">Placeholder / Missing Envs</div><div class="val" id="statEnvs" style="color:var(--danger);">0</div></div>
+        </div>
+
+        <h3 style="margin:18px 0 6px; font-size:1.05rem;">Breaking URLs, Webhooks &amp; Auth Findings</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Category</th><th>Location</th><th>Matched Snippet</th><th>Required Fix</th></tr>
+            </thead>
+            <tbody id="findingsBody"></tbody>
+          </table>
+        </div>
+
+        <h3 style="margin:20px 0 6px; font-size:1.05rem;">Environment Variables Audit</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Variable</th><th>Status</th><th>Referenced In</th></tr>
+            </thead>
+            <tbody id="envBody"></tbody>
+          </table>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:20px 0 8px; flex-wrap:wrap; gap:8px;">
+          <h3 style="margin:0; font-size:1.05rem;">Generated <code>.env.template</code></h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="copyEnvBtn" type="button" class="btn">Copy .env.template</button>
+            <button id="downloadBundleBtn" type="button" class="btn btn-primary">Download Full Migration Pack ZIP (Pro)</button>
+          </div>
+        </div>
+        <pre id="envTemplatePreview"></pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Unlock VibeExit Pro (<span data-pro-price>$19</span> One-Time Lifetime)</h2>
+      <p class="sub">Export the complete ready-to-deploy <code>vibeexit-migration-pack.zip</code>: <code>vercel.json</code>, <code>Dockerfile</code>, <code>.dockerignore</code>, <code>.replit</code>, deduplicated <code>.env.template</code>, and your custom DNS + Stripe + OAuth cutover checklist.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <a data-pro-link href="https://soldevtools.sell.app" target="_blank" rel="noopener" class="btn btn-primary">Get VibeExit Pro on SellApp (<span data-pro-price>$19</span>)</a>
+        <input id="licenseKeyInput" type="text" placeholder="Paste SellApp license key…" style="background:#0b1222;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 12px;min-width:230px;" />
+        <button id="unlockProBtn" type="button" class="btn">Unlock Pro Locally</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Recommended New Hosting Destinations</h2>
+      <p class="sub">Deploy your cleaned export ZIP before Rocket.new (Dec 31, 2026) and Anything (Jan 4, 2027) go dark.</p>
+      <div id="hostLinksGrid" class="host-grid"></div>
+    </section>
+
+    <footer>
+      VibeExit runs 100% client-side with CSP <code>connect-src 'self'</code>. Built for Rocket.new (shutdown Dec 31, 2026) &amp; Anything / Create.xyz (hosting stop Jan 4, 2027; unexported data deletion Mar 4, 2027) migrations.
+    </footer>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
